@@ -156,6 +156,7 @@ fn a_oneof_set_to_its_zero_value_stays_distinguishable_from_unset() {
 fn decoding_skips_an_unknown_field() {
     let mut bytes = t2s::T2sPipelineId {
         id: "de_DE_ondewo_vits".to_string(),
+        ..Default::default()
     }
     .encode_to_vec();
     // tag 999, wire type 0 (varint), value 1
@@ -171,6 +172,7 @@ fn decoding_rejects_a_truncated_message() {
     let bytes = t2s::NormalizeTextRequest {
         t2s_pipeline_id: "de_DE_ondewo_vits".to_string(),
         text: "Es ist 12:45 Uhr.".to_string(),
+        ..Default::default()
     }
     .encode_to_vec();
     let truncated = &bytes[..bytes.len() - 1];
@@ -226,7 +228,9 @@ fn a_non_zero_enum_value_round_trips() {
         maps: vec![t2s::Map {
             word: "ONDEWO".to_string(),
             phoneme_groups: "ˈɔndeˌvoː".to_string(),
+            ..Default::default()
         }],
+        ..Default::default()
     };
 
     let parsed =
@@ -252,12 +256,14 @@ fn a_nested_and_repeated_message_round_trips() {
                 config: Some(sample_config()),
                 normalized_text: "Guten Tag".to_string(),
                 sample_rate: 22_050.0,
+                ..Default::default()
             },
             t2s::SynthesizeResponse {
                 audio_uuid: "audio-2".to_string(),
                 ..Default::default()
             },
         ],
+        ..Default::default()
     };
 
     let parsed = t2s::BatchSynthesizeResponse::decode(response.encode_to_vec().as_slice()).unwrap();
@@ -286,12 +292,15 @@ fn a_repeated_message_field_keeps_its_order() {
             t2s::Map {
                 word: "ONDEWO".to_string(),
                 phoneme_groups: "ˈɔndeˌvoː".to_string(),
+                ..Default::default()
             },
             t2s::Map {
                 word: "gRPC".to_string(),
                 phoneme_groups: "d͡ʒiːɑːɹpiːsiː".to_string(),
+                ..Default::default()
             },
         ],
+        ..Default::default()
     };
 
     let parsed = t2s::CustomPhonemizerProto::decode(phonemizer.encode_to_vec().as_slice()).unwrap();

@@ -89,6 +89,7 @@ fn synthesized(text: String, config: Option<t2s::RequestConfig>) -> t2s::Synthes
         text,
         config,
         sample_rate: 22_050.0,
+        ..Default::default()
     }
 }
 
@@ -117,6 +118,7 @@ impl Text2Speech for FakeText2Speech {
                 .into_iter()
                 .map(|single| synthesized(single.text, single.config))
                 .collect(),
+            ..Default::default()
         }))
     }
 
@@ -143,6 +145,7 @@ impl Text2Speech for FakeText2Speech {
                 config: synthesized.config,
                 normalized_text: synthesized.normalized_text,
                 sample_rate: synthesized.sample_rate,
+                ..Default::default()
             }));
         }
         Ok(Response::new(Box::pin(tokio_stream::iter(chunks))))
@@ -155,6 +158,7 @@ impl Text2Speech for FakeText2Speech {
         self.record(&request);
         Ok(Response::new(t2s::NormalizeTextResponse {
             normalized_text: request.into_inner().text.to_lowercase(),
+            ..Default::default()
         }))
     }
 
@@ -181,6 +185,7 @@ impl Text2Speech for FakeText2Speech {
         self.record(&request);
         Ok(Response::new(t2s::T2sPipelineId {
             id: request.into_inner().id,
+            ..Default::default()
         }))
     }
 
@@ -220,6 +225,7 @@ impl Text2Speech for FakeText2Speech {
                     ..Default::default()
                 })
                 .collect(),
+            ..Default::default()
         }))
     }
 
@@ -230,6 +236,7 @@ impl Text2Speech for FakeText2Speech {
         self.record(&request);
         Ok(Response::new(t2s::ListT2sLanguagesResponse {
             languages: vec!["de".to_string(), "en".to_string()],
+            ..Default::default()
         }))
     }
 
@@ -240,6 +247,7 @@ impl Text2Speech for FakeText2Speech {
         self.record(&request);
         Ok(Response::new(t2s::ListT2sDomainsResponse {
             domains: vec!["general".to_string()],
+            ..Default::default()
         }))
     }
 
@@ -250,6 +258,7 @@ impl Text2Speech for FakeText2Speech {
         self.record(&request);
         Ok(Response::new(t2s::ListT2sNormalizationPipelinesResponse {
             t2s_normalization_pipelines: vec![request.into_inner().language],
+            ..Default::default()
         }))
     }
 
@@ -260,6 +269,7 @@ impl Text2Speech for FakeText2Speech {
         self.record(&request);
         Ok(Response::new(t2s::T2sGetServiceInfoResponse {
             version: "6.6.0".to_string(),
+            ..Default::default()
         }))
     }
 
@@ -273,7 +283,9 @@ impl Text2Speech for FakeText2Speech {
             maps: vec![t2s::Map {
                 word: "ONDEWO".to_string(),
                 phoneme_groups: "ˈɔndeˌvoː".to_string(),
+                ..Default::default()
             }],
+            ..Default::default()
         }))
     }
 
@@ -284,6 +296,7 @@ impl Text2Speech for FakeText2Speech {
         self.record(&request);
         Ok(Response::new(t2s::PhonemizerId {
             id: request.into_inner().prefix,
+            ..Default::default()
         }))
     }
 
@@ -305,6 +318,7 @@ impl Text2Speech for FakeText2Speech {
         Ok(Response::new(t2s::CustomPhonemizerProto {
             id: request.id,
             maps: request.maps,
+            ..Default::default()
         }))
     }
 
@@ -321,8 +335,10 @@ impl Text2Speech for FakeText2Speech {
                 .map(|id| t2s::CustomPhonemizerProto {
                     id,
                     maps: Vec::new(),
+                    ..Default::default()
                 })
                 .collect(),
+            ..Default::default()
         }))
     }
 
@@ -381,6 +397,7 @@ async fn a_unary_call_round_trips_through_the_generated_client_and_server() {
         .synthesize(t2s::SynthesizeRequest {
             text: "Guten Tag".to_string(),
             config: Some(config(Some("speak slowly"))),
+            ..Default::default()
         })
         .await
         .expect("Synthesize must succeed")
@@ -407,6 +424,7 @@ async fn an_explicit_presence_field_survives_a_real_grpc_hop() {
         .synthesize(t2s::SynthesizeRequest {
             text: "Guten Tag".to_string(),
             config: Some(config(Some(""))),
+            ..Default::default()
         })
         .await
         .expect("Synthesize must succeed")
@@ -422,6 +440,7 @@ async fn an_explicit_presence_field_survives_a_real_grpc_hop() {
         .synthesize(t2s::SynthesizeRequest {
             text: "Guten Tag".to_string(),
             config: Some(config(None)),
+            ..Default::default()
         })
         .await
         .expect("Synthesize must succeed")
@@ -445,10 +464,12 @@ async fn the_streaming_rpc_carries_every_chunk_in_both_directions() {
         t2s::StreamingSynthesizeRequest {
             text: "Guten".to_string(),
             config: Some(config(Some("speak slowly"))),
+            ..Default::default()
         },
         t2s::StreamingSynthesizeRequest {
             text: "Tag".to_string(),
             config: Some(config(None)),
+            ..Default::default()
         },
     ];
 
@@ -479,6 +500,7 @@ async fn a_server_error_reaches_the_client_as_its_status() {
     let error = client
         .get_t2s_pipeline(t2s::T2sPipelineId {
             id: MISSING_PIPELINE.to_string(),
+            ..Default::default()
         })
         .await
         .expect_err("GetT2sPipeline must report the missing pipeline");
@@ -517,6 +539,7 @@ async fn every_declared_service_method_exists_and_is_routable() {
     client
         .get_t2s_pipeline(t2s::T2sPipelineId {
             id: "de_DE_ondewo_vits".to_string(),
+            ..Default::default()
         })
         .await
         .expect("GetT2sPipeline");
@@ -585,10 +608,12 @@ async fn a_repeated_nested_message_survives_a_real_grpc_hop() {
         t2s::Map {
             word: "ONDEWO".to_string(),
             phoneme_groups: "ˈɔndeˌvoː".to_string(),
+            ..Default::default()
         },
         t2s::Map {
             word: "gRPC".to_string(),
             phoneme_groups: "d͡ʒiːɑːɹpiːsiː".to_string(),
+            ..Default::default()
         },
     ];
 
@@ -597,6 +622,7 @@ async fn a_repeated_nested_message_survives_a_real_grpc_hop() {
             id: "de_DE_ondewo_vits".to_string(),
             update_method: t2s::update_custom_phonemizer_request::UpdateMethod::Replace as i32,
             maps: maps.clone(),
+            ..Default::default()
         })
         .await
         .expect("UpdateCustomPhonemizer must succeed")

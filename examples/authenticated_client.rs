@@ -54,6 +54,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
                 t2s_pipeline_id: env::var("ONDEWO_T2S_PIPELINE_ID")?,
                 ..Default::default()
             }),
+            ..Default::default()
         })
         .await?
         .into_inner();
